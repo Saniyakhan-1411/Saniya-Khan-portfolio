@@ -2,8 +2,7 @@
 
 A personal portfolio website showcasing my profile, technical skills, projects, certifications, achievements, and contact information.
 
-🌐 **Live Portfolio:** https://saniyakhan-1411.github.io/saniya-portfolio/
-
+🌐 **Live Portfolio:** https://saniyakhan-1411.github.io/Saniya-Khan-portfolio/
 ## About
 
 Hi, I'm Saniya Khan, a final-year B.Sc. Information Technology student interested in software development and building practical applications.
