@@ -1,6 +1,6 @@
 /* ============================================================
    Saniya Khan — Portfolio JavaScript
-   Handles: Navigation, Back To Top, Contact Form
+   Handles: Navigation, Back To Top, 3D Tilt, Lightbox, Contact Form
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -66,10 +66,93 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /* ---------- SUBTLE 3D PERSPECTIVE TILT (Desktop + Reduced-Motion Safe) ---------- */
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+    if (!prefersReducedMotion && hasFinePointer) {
+        const tiltCards = document.querySelectorAll('.project-card, .internship-card, .cert-card, .ach-card, .skill-category');
+        const maxTilt = 3; // Gentle 3deg max tilt for crisp readability
+
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                if (window.innerWidth <= 768) return;
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const rotateX = ((y - centerY) / centerY) * -maxTilt;
+                const rotateY = ((x - centerX) / centerX) * maxTilt;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+    }
+
+    /* ---------- IMAGE LIGHTBOX MODAL (Certificates & Achievements) ---------- */
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxBackdrop = document.getElementById('lightboxBackdrop');
+
+    const openLightbox = (src, alt, titleText) => {
+        if (!lightboxModal || !lightboxImage || !lightboxTitle) return;
+        lightboxImage.src = src;
+        lightboxImage.alt = alt || titleText;
+        lightboxTitle.textContent = titleText || alt || '';
+        lightboxModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (lightboxClose) lightboxClose.focus();
+    };
+
+    const closeLightbox = () => {
+        if (!lightboxModal) return;
+        lightboxModal.hidden = true;
+        if (lightboxImage) lightboxImage.src = '';
+        document.body.style.overflow = '';
+    };
+
+    document.querySelectorAll('.cert-card, .ach-card').forEach(card => {
+        const img = card.querySelector('img');
+        const heading = card.querySelector('h3');
+        if (!img) return;
+
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        if (heading) {
+            card.setAttribute('aria-label', `View larger image: ${heading.textContent.trim()}`);
+        }
+
+        card.addEventListener('click', () => {
+            openLightbox(img.getAttribute('src'), img.getAttribute('alt'), heading ? heading.textContent.trim() : '');
+        });
+
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openLightbox(img.getAttribute('src'), img.getAttribute('alt'), heading ? heading.textContent.trim() : '');
+            }
+        });
+    });
+
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    if (lightboxBackdrop) lightboxBackdrop.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && lightboxModal && !lightboxModal.hidden) {
+            closeLightbox();
+        }
+    });
+
     /* ---------- CONTACT FORM (with mailto fallback) ---------- */
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
-        // Set placeholders for floating label transitions
         contactForm.querySelectorAll('input, textarea').forEach(field => {
             field.setAttribute('placeholder', ' ');
         });
